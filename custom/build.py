@@ -44,7 +44,12 @@ class BuildIDL(Command):
 
     def finalize_options(self):
         if not self.omniidl:
-            self.omniidl = 'omniidl'
+            # The IDL compiler can also be chosen with the environment
+            # variable OPENRTM_IDL_COMPILER, which works with "pip install"
+            # where command options are hard to pass, e.g.
+            #   OPENRTM_IDL_COMPILER=rustorb-idl pip install .
+            # The compiler must accept omniidl's options (-bpython -I -C).
+            self.omniidl = os.environ.get('OPENRTM_IDL_COMPILER') or 'omniidl'
         if not self.stubs_dir:
             self.set_undefined_options('build', ('build_base', 'stubs_dir'))
             self.stubs_dir = os.path.join(self.stubs_dir, 'stubs', 'OpenRTM_aist', 'RTM_IDL')
